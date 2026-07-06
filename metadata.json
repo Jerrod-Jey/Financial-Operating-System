@@ -1,0 +1,6 @@
+{
+  "name": "Financial Operating System",
+  "description": "Executive Dashboard & Capital Routing Node",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

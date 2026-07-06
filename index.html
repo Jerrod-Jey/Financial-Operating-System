@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Operating System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #10b981;
+            --warn: #f59e0b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', -apple-system, system-ui, sans-serif !important; 
+            background-color: var(--bg) !important; 
+            color: var(--text) !important; 
+            margin: 0;
+        }
+        
+        /* Colors */
+        .accent { color: var(--accent) !important; }
+        .accent-bg { background-color: var(--accent) !important; color: #000 !important; font-weight: 700 !important; border: none !important; }
+        .accent-border { border-color: var(--accent) !important; }
+        
+        .card { 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); 
+        }
+        .input-field { 
+            background-color: rgba(0,0,0,0.3) !important; 
+            border: 1px solid var(--border) !important; 
+            color: var(--text) !important; 
+        }
+        .input-field:focus { 
+            border-color: var(--accent) !important; 
+            outline: none; 
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.1) !important; 
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        .kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+
+        /* Desktop Immersive Layout */
+        @media (min-width: 1024px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            .max-w-7xl {
+                height: 100%;
+                max-width: 100% !important;
+                display: grid !important;
+                grid-template-columns: 320px 1fr 320px;
+                grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+                gap: 16px !important;
+                padding: 16px !important;
+                margin: 0 !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+            }
+            
+            /* Header */
+            header { 
+                grid-column: 1 / -1; grid-row: 1; 
+                background: var(--card) !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 12px !important;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+                padding: 12px 20px !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                margin: 0 !important;
+            }
+            header p { display: none !important; }
+            header h1 {
+                color: var(--accent) !important;
+                font-weight: 800 !important;
+                font-size: 1.2rem !important;
+                letter-spacing: -0.02em !important;
+                margin: 0 !important;
+            }
+            
+            /* Section 1: KPI Grid */
+            section:nth-of-type(1) { grid-column: 1 / -1; grid-row: 2; margin: 0 !important; }
+            section:nth-of-type(1) > h2 { display: none !important; }
+            section:nth-of-type(1) .grid { gap: 12px !important; }
+            section:nth-of-type(1) .card {
+                padding: 12px !important;
+                gap: 4px;
+            }
+            section:nth-of-type(1) .card > span:first-child {
+                font-size: 0.7rem !important;
+                text-transform: uppercase !important;
+                color: var(--muted) !important;
+                letter-spacing: 0.05em !important;
+                margin: 0 !important;
+            }
+            
+            /* Panels structure */
+            section:nth-of-type(2),
+            section:nth-of-type(3),
+            section:nth-of-type(4),
+            section:nth-of-type(5),
+            section:nth-of-type(6),
+            section:nth-of-type(7) > div {
+                background: var(--card) !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 12px !important;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                min-height: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+            }
+            
+            section:nth-of-type(7) {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 16px !important;
+                min-height: 0 !important;
+            }
+            section:nth-of-type(7) > div {
+                flex: 1 1 0%;
+            }
+
+            /* Panel Titles */
+            section:nth-of-type(2) > h2,
+            section:nth-of-type(3) > h2,
+            section:nth-of-type(4) > h2,
+            section:nth-of-type(5) > h2,
+            section:nth-of-type(6) > h2,
+            section:nth-of-type(7) > div > h2 {
+                font-size: 0.8rem !important;
+                font-weight: 700 !important;
+                text-transform: uppercase !important;
+                color: var(--muted) !important;
+                padding: 12px !important;
+                border-bottom: 1px solid var(--border) !important;
+                margin-bottom: 0 !important;
+                background: rgba(0,0,0,0.1) !important;
+                display: flex;
+            }
+            
+            /* Neutralize outer cards */
+            section:nth-of-type(2) > .card,
+            section:nth-of-type(3) > .card,
+            section:nth-of-type(4) > .card,
+            section:nth-of-type(5) > .card,
+            section:nth-of-type(6) > .card,
+            section:nth-of-type(7) > div > .card {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 12px !important;
+                overflow-y: auto !important;
+                min-height: 0 !important;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                flex: 1 1 0%;
+            }
+
+            /* Style inner cards */
+            section:not(:nth-of-type(1)) .card .card {
+                background: rgba(255, 255, 255, 0.03) !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 6px !important;
+                padding: 12px !important;
+                margin-bottom: 0 !important;
+            }
+            section:nth-of-type(2) .grid .card {
+                border-left: 3px solid var(--accent) !important;
+            }
+
+            /* Layout overrides */
+            section:nth-of-type(2) .md\:grid-cols-5,
+            section:nth-of-type(5) .lg\:grid-cols-3,
+            section:nth-of-type(6) .lg\:grid-cols-4 {
+                grid-template-columns: 1fr !important;
+                gap: 8px !important;
+            }
+            section:nth-of-type(2) .md\:flex-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }
+
+            /* Grid placement */
+            section:nth-of-type(2) { grid-column: 1; grid-row: 3 / span 2; }
+            section:nth-of-type(3) { grid-column: 2; grid-row: 3; }
+            section:nth-of-type(4) { grid-column: 2; grid-row: 4; }
+            section:nth-of-type(5) { grid-column: 1; grid-row: 5; }
+            section:nth-of-type(6) { grid-column: 2; grid-row: 5; }
+            section:nth-of-type(7) { grid-column: 3; grid-row: 3 / span 3; }
+            
+            footer { display: none !important; }
+        }
+        
+        .divide-slate-700\/50 > :not([hidden]) ~ :not([hidden]) {
+            border-color: var(--border) !important;
+        }
+        
+        /* Mobile fallback */
+        @media (max-width: 1023px) {
+            .max-w-7xl { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+            section:not(:nth-of-type(1)) {
+                background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+                padding: 16px; margin-bottom: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-7xl mx-auto space-y-8">
+        
+        <!-- Header -->
+        <header class="border-b border-slate-700 pb-6 relative">
+            <div class="flex justify-between items-start w-full">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight">FINANCIAL OPERATING SYSTEM</h1>
+                    <p class="text-slate-400 mt-2 text-sm md:text-base tracking-wide uppercase">Executive Dashboard & Capital Routing Node</p>
+                </div>
+                <!-- Dynamic Progress Metric (Desktop) -->
+                <div class="flex-col items-end hidden lg:flex mt-2">
+                    <span class="text-xs text-slate-400 font-bold tracking-wider uppercase mb-2">System Implementation Progress</span>
+                    <div class="w-64 bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div class="bg-emerald-500 h-2.5 rounded-full transition-all duration-700 shadow-[0_0_10px_rgba(16,185,129,0.5)]" id="desktopProgressBar" style="width: 0%"></div>
+                    </div>
+                    <span class="text-emerald-400 text-sm font-bold mt-2" id="desktopProgressText">0% Complete</span>
+                </div>
+            </div>
+            
+            <!-- Mobile Progress -->
+            <div class="mt-4 lg:hidden">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-xs text-slate-400 font-bold tracking-wider uppercase">Implementation Progress</span>
+                    <span class="text-emerald-400 text-sm font-bold" id="mobileProgressText">0% Complete</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                    <div class="bg-emerald-500 h-2.5 rounded-full transition-all duration-700 shadow-[0_0_10px_rgba(16,185,129,0.5)]" id="mobileProgressBar" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CURRENT ACTIVE OBJECTIVE BANNER -->
+        <div id="objectiveBanner" class="card p-4 rounded-lg border-l-4 shadow-lg transition-all duration-300 relative overflow-hidden">
+            <!-- content dynamically injected -->
+        </div>
+
+        <!-- 1. EXECUTIVE DASHBOARD VIEW -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                EXECUTIVE DASHBOARD
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Net Worth -->
+                <div class="card p-5 rounded-lg flex flex-col justify-between">
+                    <span class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2">Total Net Worth</span>
+                    <div class="flex items-center">
+                        <span class="text-2xl font-bold text-slate-300 mr-1">$</span>
+                        <input type="number" id="netWorthInput" class="input-field text-2xl font-bold w-full rounded p-1" placeholder="0.00">
+                    </div>
+                </div>
+                
+                <!-- Lead Funnel -->
+                <div class="card p-5 rounded-lg flex flex-col justify-between">
+                    <span class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2">Active Lead Funnel KPI</span>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-300">Properties Logged</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="propsLogged" class="input-field w-16 text-right rounded p-1 text-sm font-bold" placeholder="0">
+                                <span class="text-slate-500">/ 300</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-300">Cold Contacts</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="coldContacts" class="input-field w-16 text-right rounded p-1 text-sm font-bold" placeholder="0">
+                                <span class="text-slate-500">/ 1200</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversion Friction -->
+                <div class="card p-5 rounded-lg flex flex-col justify-between">
+                    <span class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2">Conversion Friction</span>
+                    <div class="mt-2">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-slate-300" id="conversionRateDisplay">0%</span>
+                            <span class="text-slate-500">Target: 15%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2.5">
+                            <div class="bg-emerald-500 h-2.5 rounded-full" id="conversionBar" style="width: 0%"></div>
+                        </div>
+                        <input type="range" id="conversionSlider" min="0" max="100" value="0" class="w-full mt-3 accent-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Liquid Runway -->
+                <div class="card p-5 rounded-lg flex flex-col justify-between relative overflow-hidden">
+                    <span class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2">Liquid Runway Reserves</span>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="runwayMonths" class="input-field text-2xl font-bold w-20 rounded p-1" placeholder="0">
+                        <span class="text-slate-400">months</span>
+                    </div>
+                    <div id="runwayAlert" class="mt-2 text-xs font-semibold text-rose-400 hidden flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        WARNING: Drop below 6-9 months
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Timeline -->
+            <div class="card p-5 rounded-lg mt-4 overflow-x-auto">
+                <div class="min-w-[800px] flex items-center justify-between text-sm relative">
+                    <!-- Connecting Line -->
+                    <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-700 -z-10 -translate-y-1/2"></div>
+                    
+                    <div class="flex flex-col items-center bg-slate-900 px-3 py-2 rounded border border-slate-700 z-10">
+                        <span class="accent font-bold">Phase 1</span>
+                        <span class="text-slate-400 text-xs">Seed</span>
+                    </div>
+                    <div class="flex flex-col items-center bg-slate-900 px-3 py-2 rounded border border-slate-700 z-10">
+                        <span class="accent font-bold">Phase 2 & 3</span>
+                        <span class="text-slate-400 text-xs">Automation</span>
+                    </div>
+                    <div class="flex flex-col items-center bg-yellow-900/50 px-3 py-2 rounded border border-yellow-600/50 z-10 text-center">
+                        <span class="text-yellow-500 font-bold">MANDATORY CHECKPOINT</span>
+                        <span class="text-yellow-400/70 text-xs">CPA Sign-off @ $85k</span>
+                    </div>
+                    <div class="flex flex-col items-center bg-slate-900 px-3 py-2 rounded border border-slate-700 z-10">
+                        <span class="accent font-bold">Phase 4-6</span>
+                        <span class="text-slate-400 text-xs">Corporate Shields</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 5-BUCKET CONVEYOR CALCULATOR -->
+        <section class="space-y-4 relative">
+            <div id="calculatorLock" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm rounded-lg border border-slate-700 transition-opacity duration-500">
+                <svg class="w-12 h-12 text-slate-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                <div class="font-bold text-slate-400 uppercase tracking-widest text-sm">MODULE LOCKED</div>
+                <div class="text-xs text-slate-500 mt-1">Complete Phase 1 to unlock 5-Bucket automation.</div>
+            </div>
+            <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                5-BUCKET CONVEYOR CALCULATOR
+            </h2>
+            <div class="card p-6 rounded-lg border-l-4 border-l-emerald-500">
+                <div class="flex flex-col md:flex-row md:items-end gap-4 mb-8">
+                    <div class="flex-1">
+                        <label class="block text-slate-400 text-sm font-medium mb-2 uppercase tracking-wide">Inbound Gross Wholesale Fee ($)</label>
+                        <div class="flex items-center">
+                            <span class="text-xl text-slate-400 mr-2">$</span>
+                            <input type="number" id="grossFeeInput" class="input-field text-xl font-bold w-full rounded p-2" placeholder="10000">
+                        </div>
+                    </div>
+                    <button id="processFeeBtn" class="accent-bg hover:opacity-90 text-slate-900 font-bold py-3 px-8 rounded transition-all h-full whitespace-nowrap">
+                        PROCESS FEE
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div class="card p-4 rounded bg-emerald-900/20 border-emerald-500/30">
+                        <div class="text-xs text-emerald-400 font-bold mb-1 uppercase">Bucket 1: 50% Sweep</div>
+                        <div class="text-sm text-slate-300 mb-2">Wealthsimple Cash Reservoir</div>
+                        <div id="b1Output" class="text-xl font-bold accent">$0.00</div>
+                    </div>
+                    <div class="card p-4 rounded">
+                        <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Bucket 2</div>
+                        <div class="text-sm text-slate-300 mb-2">Managed TFSA</div>
+                        <div class="text-lg font-bold text-slate-200">$583 <span class="text-xs text-slate-500 font-normal">/ mo</span></div>
+                    </div>
+                    <div class="card p-4 rounded">
+                        <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Bucket 3</div>
+                        <div class="text-sm text-slate-300 mb-2">Managed FHSA</div>
+                        <div class="text-lg font-bold text-slate-200">$666 <span class="text-xs text-slate-500 font-normal">/ mo</span></div>
+                    </div>
+                    <div class="card p-4 rounded opacity-75">
+                        <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Bucket 4</div>
+                        <div class="text-sm text-slate-300 mb-2">Managed RRSP</div>
+                        <div class="text-lg font-bold text-slate-500">$0 <span class="text-xs font-normal">/ mo</span></div>
+                        <div class="text-[10px] text-slate-500 mt-1 leading-tight">(Maintain at Zero due to low personal bracket status)</div>
+                    </div>
+                    <div class="card p-4 rounded border-dashed border-slate-600">
+                        <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Bucket 5 (Surplus)</div>
+                        <div class="text-sm text-slate-300 mb-2">Non-Registered/Cash</div>
+                        <div id="b5Output" class="text-lg font-bold text-sky-400">$0.00</div>
+                        <div class="text-[10px] text-slate-400 mt-1 leading-tight">Remainder feeds Professional/Corporate launching pool</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PERSISTENT PHASE & REGULATORY TRACKER -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                PHASE & REGULATORY TRACKER
+            </h2>
+            <div class="card rounded-lg overflow-hidden divide-y divide-slate-700/50">
+                <!-- Phases will be injected here via JS -->
+                <div id="phaseContainer"></div>
+                
+                <!-- Checkpoint Warning -->
+                <div class="bg-yellow-900/30 border-l-4 border-yellow-500 p-4 m-4 rounded">
+                    <h3 class="text-yellow-500 font-bold text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        CRITICAL CHECKPOINT GATE: $85,000 PERSONAL NET PROFIT
+                    </h3>
+                    <p class="text-yellow-200/80 text-sm mb-4">
+                        MANDATORY TAX/LEGAL SIGN-OFF: Reserve $3,500-$5,000 in Bucket 5 for Cross-Border CPA to isolate residency footprint from U.S. ECI/IRS liabilities. Absolute freeze indicator triggered.
+                    </p>
+                    <label class="flex items-center gap-3 p-3 bg-yellow-900/50 rounded border border-yellow-700/50 cursor-pointer hover:bg-yellow-800/50 transition-colors w-full">
+                        <input type="checkbox" id="chk_cpaGate" class="w-5 h-5 accent-yellow-500 rounded border-slate-600 bg-slate-900 cursor-pointer shrink-0">
+                        <span class="text-sm font-bold text-yellow-500">I have secured written sign-off from a qualified Cross-Border CPA.</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3.5 TACTICAL PLAYBOOK & EXECUTION GUIDE -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                TACTICAL PLAYBOOK & EXECUTION GUIDE
+            </h2>
+            <div class="card p-0 rounded-lg overflow-hidden flex flex-col relative transition-all duration-500" id="playbookContainer">
+                <div class="flex overflow-x-auto hide-scrollbar bg-slate-900 border-b border-slate-700" id="playbookTabs">
+                    <!-- Tabs generated by JS -->
+                </div>
+                <div class="p-5 flex-1 relative bg-slate-800/20" id="playbookContentArea">
+                    <!-- Playbook content injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CORPORATE ENTITY & TAX COST MATRIX -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                CORPORATE ENTITY & TAX COST MATRIX
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                <div class="card p-5 rounded-lg border-t-2 border-t-slate-700 transition-all relative overflow-hidden group" id="opcoCard">
+                    <div id="opcoLock" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm transition-all duration-500">
+                        <svg class="w-8 h-8 text-slate-500 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">LOCKED</div>
+                    </div>
+                    <div class="relative z-0">
+                        <h3 class="text-slate-500 font-bold mb-2 uppercase tracking-wide group-[.unlocked]:text-cyan-400 group-[.unlocked]:drop-shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all" id="opcoTitle">OpCo Shield</h3>
+                        <ul class="text-sm space-y-2 text-slate-400 group-[.unlocked]:text-slate-200 transition-all">
+                            <li><span class="text-slate-500">Trigger:</span> $100k gross wholesaling</li>
+                            <li><span class="text-slate-500">Setup:</span> $1,500–$2,000</li>
+                            <li><span class="text-slate-500">Maint:</span> $2,500–$4,000/yr <span class="text-xs text-slate-500 block ml-11">(T2, Bookkeeping, HST)</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card p-5 rounded-lg border-t-2 border-t-slate-700 transition-all relative overflow-hidden group" id="holdcoCard">
+                    <div id="holdcoLock" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm transition-all duration-500">
+                        <svg class="w-8 h-8 text-slate-500 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">LOCKED</div>
+                    </div>
+                    <div class="relative z-0">
+                        <h3 class="text-slate-500 font-bold mb-2 uppercase tracking-wide group-[.unlocked]:text-emerald-400 group-[.unlocked]:drop-shadow-[0_0_8px_rgba(16,185,129,0.8)] transition-all" id="holdcoTitle">HoldCo Vault</h3>
+                        <ul class="text-sm space-y-2 text-slate-400 group-[.unlocked]:text-slate-200 transition-all">
+                            <li><span class="text-slate-500">Trigger:</span> TFSA/FHSA maxed out</li>
+                            <li><span class="text-slate-500">Setup:</span> $1,200–$1,500</li>
+                            <li><span class="text-slate-500">Maint:</span> $1,500–$2,500/yr</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card p-5 rounded-lg border-t-2 border-t-slate-700 transition-all relative overflow-hidden group" id="reopcoCard">
+                    <div id="reopcoLock" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm transition-all duration-500">
+                        <svg class="w-8 h-8 text-slate-500 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">LOCKED</div>
+                    </div>
+                    <div class="relative z-0">
+                        <h3 class="text-slate-500 font-bold mb-2 uppercase tracking-wide group-[.unlocked]:text-purple-400 group-[.unlocked]:drop-shadow-[0_0_8px_rgba(168,85,247,0.8)] transition-all" id="reopcoTitle">RE-OpCo Machine</h3>
+                        <ul class="text-sm space-y-2 text-slate-400 group-[.unlocked]:text-slate-200 transition-all">
+                            <li><span class="text-slate-500">Trigger:</span> HoldCo cash $100k–$150k</li>
+                            <li><span class="text-slate-500">Setup:</span> $1,500–$2,000</li>
+                            <li><span class="text-slate-500">Maint:</span> $2,500–$3,500/yr</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6 rounded-lg bg-slate-800/30 border border-slate-700 font-mono text-sm">
+                <div class="text-slate-400 mb-4 font-sans font-bold uppercase tracking-wider text-xs border-b border-slate-700 pb-2">Unified Corporate Tax Model Math (Ontario 11.7%)</div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-slate-300">
+                        <span>Gross Wholesaling Revenue</span>
+                        <span class="text-emerald-400">+$120,000</span>
+                    </div>
+                    <div class="flex justify-between text-slate-300 pb-2 border-b border-slate-700/50">
+                        <span>Flat Operating Expenses</span>
+                        <span class="text-rose-400">-$15,000</span>
+                    </div>
+                    <div class="flex justify-between text-slate-200 font-bold pt-1">
+                        <span>Taxable Active Income</span>
+                        <span>$105,000</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400 pb-2 border-b border-slate-700/50">
+                        <span>Ontario Small Business Tax (11.7%)</span>
+                        <span class="text-rose-400">-$12,285</span>
+                    </div>
+                    <div class="flex justify-between font-bold pt-2 text-lg">
+                        <span class="text-white">Net Inside Corporate Vault</span>
+                        <span class="text-emerald-400">$92,715 / yr</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. WEEKLY TIME-BLOCKING CALENDAR -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                RIGID WEEKLY TIME-BLOCKING CALENDAR
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="card p-4 rounded border-l-4 border-l-sky-500">
+                    <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Mon–Fri | 08:00–16:00</div>
+                    <div class="text-sm font-bold text-white mb-1">Full-Time Engineering Node</div>
+                    <div class="text-xs text-sky-200/70">Electrical & Computer Engineering focus, uncompromisable.</div>
+                </div>
+                <div class="card p-4 rounded border-l-4 border-l-emerald-500">
+                    <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Mon–Fri | 17:00–19:30</div>
+                    <div class="text-sm font-bold text-white mb-1">Active Wholesaling Outreach</div>
+                    <div class="text-xs text-emerald-200/70">100% focused cold calls, skip-tracing, lists.</div>
+                </div>
+                <div class="card p-4 rounded border-l-4 border-l-orange-500">
+                    <div class="text-xs text-slate-400 font-bold mb-1 uppercase">Saturday | 09:00–14:00</div>
+                    <div class="text-sm font-bold text-white mb-1">Deep Fieldwork</div>
+                    <div class="text-xs text-orange-200/70">Windsor-Essex driving for dollars, site inspections, JVs.</div>
+                </div>
+                <div class="card p-4 rounded border-l-4 border-l-slate-600 bg-slate-900">
+                    <div class="text-xs text-slate-500 font-bold mb-1 uppercase">Sat Night & Sunday</div>
+                    <div class="text-sm font-bold text-slate-400 mb-1">TOTAL SYSTEM SHUTDOWN</div>
+                    <div class="text-xs text-slate-500">Mandatory restorative rest block for personal sustainability.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. INTERACTIVE RISK MATRIX & EXIT STRATEGY -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Risk Matrix -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    RISK MATRIX
+                </h2>
+                <div class="card rounded-lg overflow-hidden divide-y divide-slate-700/50" id="riskContainer">
+                    <!-- JS injected -->
+                </div>
+            </div>
+
+            <!-- Exit Strategy Panels -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-semibold accent flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    EXIT STRATEGY PROTOCOLS
+                </h2>
+                <div class="card rounded-lg p-0 overflow-hidden flex flex-col h-full">
+                    <div class="flex border-b border-slate-700 overflow-x-auto hide-scrollbar" id="exitTabs">
+                        <button class="px-4 py-3 text-sm font-semibold text-emerald-400 border-b-2 border-emerald-500 whitespace-nowrap bg-slate-800/30" data-target="exit-1">Personal Shelters</button>
+                        <button class="px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap" data-target="exit-2">CDA Loophole</button>
+                        <button class="px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap" data-target="exit-3">RE Refinance</button>
+                        <button class="px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap" data-target="exit-4">HoldCo Preservation</button>
+                    </div>
+                    <div class="p-5 flex-1 relative bg-slate-800/20">
+                        <div id="exit-1" class="exit-content active text-sm text-slate-300 leading-relaxed">
+                            <h4 class="font-bold text-white mb-2">Personal Shelters First</h4>
+                            <p>Prioritize maxing out registered accounts (TFSA & FHSA) using personal after-tax dollars before trapping capital inside the corporate structure. These vehicles offer unparalleled tax-free growth and extraction capabilities.</p>
+                        </div>
+                        <div id="exit-2" class="exit-content hidden text-sm text-slate-300 leading-relaxed">
+                            <h4 class="font-bold text-white mb-2">Capital Dividend Account (CDA) Loophole</h4>
+                            <p>Utilize the CDA to extract the non-taxable portion (50%) of corporate capital gains completely tax-free to shareholders. This is a critical mechanism for moving real estate appreciation out of the corporate shield.</p>
+                        </div>
+                        <div id="exit-3" class="exit-content hidden text-sm text-slate-300 leading-relaxed">
+                            <h4 class="font-bold text-white mb-2">Real Estate Refinance Equity Extraction</h4>
+                            <p>Leverage the BRRRR method within the RE-OpCo. Refinance properties to pull out tax-free debt capital, utilizing it to acquire subsequent assets without triggering taxable disposition events.</p>
+                        </div>
+                        <div id="exit-4" class="exit-content hidden text-sm text-slate-300 leading-relaxed">
+                            <h4 class="font-bold text-white mb-2">HoldCo Lifelong Preservation</h4>
+                            <p>Retain excess capital inside the HoldCo Vault. Reinvest pre-tax corporate dollars into dividend-paying equities or private mortgages, treating the HoldCo as a lifelong personal pension fund shielded from high marginal personal rates.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-700 pt-6 pb-12 mt-12 text-center text-xs text-slate-500 uppercase tracking-widest font-mono">
+            System Online &middot; Encrypted &middot; Strictly Confidential
+        </footer>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. PERSISTENCE LOGIC ---
+            const storagePrefix = 'FOS_';
+            
+            const saveState = (key, value) => localStorage.setItem(storagePrefix + key, value);
+            const loadState = (key, defaultVal = '') => localStorage.getItem(storagePrefix + key) || defaultVal;
+
+            // Bind inputs to localStorage
+            const bindInput = (id) => {
+                const el = document.getElementById(id);
+                if(!el) return;
+                el.value = loadState(id, el.value);
+                el.addEventListener('input', (e) => saveState(id, e.target.value));
+            };
+
+            ['netWorthInput', 'propsLogged', 'coldContacts', 'runwayMonths', 'conversionSlider', 'grossFeeInput'].forEach(bindInput);
+
+            // Conversion Friction UI Update
+            const conversionSlider = document.getElementById('conversionSlider');
+            const conversionBar = document.getElementById('conversionBar');
+            const conversionRateDisplay = document.getElementById('conversionRateDisplay');
+            
+            const updateConversionUI = () => {
+                const val = conversionSlider.value;
+                conversionBar.style.width = `${val}%`;
+                conversionRateDisplay.textContent = `${val}%`;
+            };
+            conversionSlider.addEventListener('input', updateConversionUI);
+            updateConversionUI();
+
+            // Runway Alert Logic
+            const runwayInput = document.getElementById('runwayMonths');
+            const runwayAlert = document.getElementById('runwayAlert');
+            const updateRunwayAlert = () => {
+                const val = parseInt(runwayInput.value) || 0;
+                if (val < 6 && val > 0) {
+                    runwayAlert.classList.remove('hidden');
+                } else {
+                    runwayAlert.classList.add('hidden');
+                }
+            };
+            runwayInput.addEventListener('input', updateRunwayAlert);
+            updateRunwayAlert();
+
+            // --- 2. 5-BUCKET CALCULATOR ---
+            const processBtn = document.getElementById('processFeeBtn');
+            const grossInput = document.getElementById('grossFeeInput');
+            const b1Output = document.getElementById('b1Output');
+            const b5Output = document.getElementById('b5Output');
+
+            // Managed fixed values
+            const b2Val = 583;
+            const b3Val = 666;
+            const b4Val = 0;
+
+            const formatCurrency = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+
+            const calculateBuckets = () => {
+                const gross = parseFloat(grossInput.value) || 0;
+                const b1 = gross * 0.50;
+                let b5 = b1 - (b2Val + b3Val + b4Val);
+                if (b5 < 0) b5 = 0; // Prevent negative surplus display conceptually
+
+                b1Output.textContent = formatCurrency(b1);
+                b5Output.textContent = formatCurrency(b5);
+                
+                // Save Bucket 1 state as requested (liquid capital)
+                saveState('liquidBucket1', b1);
+            };
+
+            processBtn.addEventListener('click', calculateBuckets);
+            
+            // Load previous calculation if exists
+            const savedB1 = loadState('liquidBucket1');
+            if (savedB1) {
+                b1Output.textContent = formatCurrency(parseFloat(savedB1));
+                // Optional: restore input value visually based on loaded state if desired, but we'll leave it simple
+            }
+
+
+            // --- 3. PHASE TRACKER & ENGINE STATE ---
+            const phases = [
+                { id: 'p1', title: 'Phase 1: Seed Contract & JV Partnerships', desc: 'Log 300 properties/mo, 1,200 cold attempts.' },
+                { id: 'p2', title: 'Phase 2: Financial Setup', desc: 'TD Cross-Border bundle activation, TD Student Visa tracking, Wealthsimple Robo-advisor setup.' },
+                { id: 'p3', title: 'Phase 3: The 50/30/20 Automation Conveyor', desc: 'Automated sweep of capital into registered accounts.' },
+                { id: 'p4', title: 'Phase 4: Operating Company (OpCo Shield)', desc: 'Incorporate at $100k gross to cap tax at Ontario unified 11.7% small business rate.' },
+                { id: 'p5', title: 'Phase 5: Holding Company (HoldCo Vault)', desc: 'Intercorporate tax-free dividends from OpCo.' },
+                { id: 'p6', title: 'Phase 6: Physical Real Estate Machine (RE-OpCo)', desc: 'Down payment loans for local asset acquisition.' }
+            ];
+
+            const phaseContainer = document.getElementById('phaseContainer');
+            
+            phases.forEach(phase => {
+                const checked = loadState(`chk_${phase.id}`) === 'true' ? 'checked' : '';
+                
+                const html = `
+                    <div class="p-4 flex items-start gap-4 hover:bg-slate-800/30 transition-colors">
+                        <div class="mt-1">
+                            <input type="checkbox" id="chk_${phase.id}" class="w-5 h-5 accent-emerald-500 rounded border-slate-600 bg-slate-900 cursor-pointer phase-chk" ${checked}>
+                        </div>
+                        <div>
+                            <label for="chk_${phase.id}" class="font-semibold text-slate-200 cursor-pointer ${checked ? 'line-through text-slate-500' : ''}" id="lbl_${phase.id}">${phase.title}</label>
+                            <p class="text-sm text-slate-400 mt-1 ${checked ? 'opacity-50' : ''}" id="desc_${phase.id}">${phase.desc}</p>
+                        </div>
+                    </div>
+                `;
+                phaseContainer.insertAdjacentHTML('beforeend', html);
+            });
+
+            const updateEngineState = () => {
+                const netWorth = parseFloat(document.getElementById('netWorthInput').value) || 0;
+                const p1 = document.getElementById('chk_p1').checked;
+                const p2 = document.getElementById('chk_p2').checked;
+                const p3 = document.getElementById('chk_p3').checked;
+                const p4 = document.getElementById('chk_p4').checked;
+                const p5 = document.getElementById('chk_p5').checked;
+                const p6 = document.getElementById('chk_p6').checked;
+                const cpaGate = document.getElementById('chk_cpaGate').checked;
+
+                let state = 1; 
+
+                if (p1) state = 2;
+                if (netWorth >= 85000 || p3) state = 3;
+                if ((netWorth >= 85000 || p3) && cpaGate) state = 4;
+
+                const banner = document.getElementById('objectiveBanner');
+                const calcLock = document.getElementById('calculatorLock');
+                const p4Checkbox = document.getElementById('chk_p4');
+                const p5Checkbox = document.getElementById('chk_p5');
+                const p6Checkbox = document.getElementById('chk_p6');
+
+                // Reset banner classes
+                banner.className = 'card p-4 rounded-lg border-l-4 shadow-lg transition-all duration-300 relative overflow-hidden';
+                
+                // STATE 1: PRE-REVENUE
+                if (state === 1) {
+                    banner.classList.add('border-l-sky-500', 'bg-sky-900/10');
+                    banner.innerHTML = `
+                        <div class="text-xs font-bold text-sky-400 tracking-wider uppercase mb-1">STATE 1: PRE-REVENUE &middot; CURRENT ACTIVE OBJECTIVE</div>
+                        <div class="text-slate-200 text-sm">Focus 100% on Wholesaling lead generation. Log 300 properties and execute 1,200 cold contacts to secure first capital infusion.</div>
+                    `;
+                    calcLock.style.opacity = '1';
+                    calcLock.style.pointerEvents = 'auto';
+                    p4Checkbox.disabled = false;
+                    p5Checkbox.disabled = false;
+                    p6Checkbox.disabled = false;
+                }
+                // STATE 2: CAPITALIZED
+                else if (state === 2) {
+                    banner.classList.add('border-l-emerald-500', 'bg-emerald-900/10');
+                    banner.innerHTML = `
+                        <div class="text-xs font-bold text-emerald-400 tracking-wider uppercase mb-1">STATE 2: CAPITALIZED &middot; CURRENT ACTIVE OBJECTIVE</div>
+                        <div class="text-slate-200 text-sm">SEED CAPITAL SECURED. Initiate Phase 2: Open TD Cross-Border Node & Establish Wealthsimple 5-Bucket Automation Conveyor.</div>
+                    `;
+                    calcLock.style.opacity = '0';
+                    calcLock.style.pointerEvents = 'none';
+                    p4Checkbox.disabled = false;
+                    p5Checkbox.disabled = false;
+                    p6Checkbox.disabled = false;
+                }
+                // STATE 3: COMPLIANCE WARNING GATED
+                else if (state === 3) {
+                    banner.classList.add('border-l-rose-500', 'bg-rose-900/20'); 
+                    banner.innerHTML = `
+                        <div class="absolute inset-0 bg-rose-500/5 animate-pulse pointer-events-none"></div>
+                        <div class="relative z-10">
+                            <div class="text-xs font-bold text-rose-500 tracking-wider uppercase mb-1 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                STATE 3: COMPLIANCE WARNING GATED
+                            </div>
+                            <div class="text-rose-200 text-sm font-medium">🛑 HARD COMPLIANCE GATE ENFORCED: You are approaching the $85k profit threshold. Registry operations are frozen until Cross-Border CPA sign-off is checked.</div>
+                        </div>
+                    `;
+                    calcLock.style.opacity = '0';
+                    calcLock.style.pointerEvents = 'none';
+                    p4Checkbox.disabled = true;
+                    p5Checkbox.disabled = true;
+                    p6Checkbox.disabled = true;
+                }
+                // STATE 4: CORPORATE ARCHITECTURE UNLOCKED
+                else if (state === 4) {
+                    banner.classList.add('border-l-cyan-400', 'bg-cyan-900/10');
+                    banner.innerHTML = `
+                        <div class="text-xs font-bold text-cyan-400 tracking-wider uppercase mb-1">STATE 4: CORPORATE ARCHITECTURE UNLOCKED</div>
+                        <div class="text-slate-200 text-sm">CPA Gate Cleared. Corporate Asset Machine is operational. Proceed with OpCo Shield and HoldCo Vault establishment.</div>
+                    `;
+                    calcLock.style.opacity = '0';
+                    calcLock.style.pointerEvents = 'none';
+                    p4Checkbox.disabled = false;
+                    p5Checkbox.disabled = false;
+                    p6Checkbox.disabled = false;
+                }
+                
+                // Checkbox styling if disabled
+                [p4Checkbox, p5Checkbox, p6Checkbox].forEach(chk => {
+                    if (!chk) return;
+                    const lbl = document.getElementById(chk.id.replace('chk_', 'lbl_'));
+                    const desc = document.getElementById(chk.id.replace('chk_', 'desc_'));
+                    if (chk.disabled) {
+                        chk.classList.add('opacity-30', 'cursor-not-allowed');
+                        chk.classList.remove('cursor-pointer');
+                        if (lbl) {
+                            lbl.classList.add('opacity-30', 'cursor-not-allowed');
+                            lbl.classList.remove('cursor-pointer');
+                        }
+                        if (desc) desc.classList.add('opacity-30');
+                    } else {
+                        chk.classList.remove('opacity-30', 'cursor-not-allowed');
+                        chk.classList.add('cursor-pointer');
+                        if (lbl) {
+                            lbl.classList.remove('opacity-30', 'cursor-not-allowed');
+                            lbl.classList.add('cursor-pointer');
+                            if(!chk.checked) lbl.classList.remove('opacity-50'); // Reset opacity if not checked
+                        }
+                        if (desc && !chk.checked) desc.classList.remove('opacity-50');
+                    }
+                });
+
+                // Update Corporate Cards
+                const updateCardState = (cardId, lockId, isUnlocked, unlockColorClass, shadowClass) => {
+                    const card = document.getElementById(cardId);
+                    const lock = document.getElementById(lockId);
+                    
+                    if (isUnlocked) {
+                        lock.style.transform = 'translateY(100%)';
+                        lock.style.opacity = '0';
+                        setTimeout(() => { lock.style.pointerEvents = 'none'; }, 500); 
+                        card.classList.add('unlocked');
+                        card.style.borderColor = unlockColorClass;
+                        card.style.boxShadow = shadowClass;
+                    } else {
+                        lock.style.transform = 'translateY(0)';
+                        lock.style.opacity = '1';
+                        lock.style.pointerEvents = 'auto';
+                        card.classList.remove('unlocked');
+                        card.style.borderColor = '';
+                        card.style.boxShadow = '';
+                    }
+                };
+
+                updateCardState('opcoCard', 'opcoLock', state === 4 && p4, '#38bdf8', '0 0 15px rgba(56, 189, 248, 0.4)'); // Sky Blue 400
+                updateCardState('holdcoCard', 'holdcoLock', state === 4 && p5, '#34d399', '0 0 15px rgba(52, 211, 153, 0.4)'); // Emerald 400
+                updateCardState('reopcoCard', 'reopcoLock', state === 4 && p6, '#c084fc', '0 0 15px rgba(192, 132, 252, 0.4)'); // Purple 400
+
+                // Update Progress Metric
+                const totalPhases = 6;
+                const checkedPhases = [p1, p2, p3, p4, p5, p6].filter(Boolean).length;
+                const progressPercent = Math.round((checkedPhases / totalPhases) * 100);
+                
+                document.getElementById('desktopProgressBar').style.width = `${progressPercent}%`;
+                document.getElementById('desktopProgressText').textContent = `${progressPercent}% Complete`;
+                document.getElementById('mobileProgressBar').style.width = `${progressPercent}%`;
+                document.getElementById('mobileProgressText').textContent = `${progressPercent}% Complete`;
+            };
+
+            // Bind CPA Gate and Phase checkbox events
+            const cpaGateCheckbox = document.getElementById('chk_cpaGate');
+            cpaGateCheckbox.checked = loadState('chk_cpaGate') === 'true';
+            cpaGateCheckbox.addEventListener('change', (e) => {
+                saveState('chk_cpaGate', e.target.checked);
+                updateEngineState();
+            });
+
+            // Also trigger state update on net worth change
+            document.getElementById('netWorthInput').addEventListener('input', updateEngineState);
+
+            // Bind phase checkbox visual toggle and state update
+            phaseContainer.addEventListener('change', (e) => {
+                if (e.target.classList.contains('phase-chk')) {
+                    const id = e.target.id;
+                    const isChecked = e.target.checked;
+                    saveState(id, isChecked);
+                    
+                    const lbl = document.getElementById(id.replace('chk_', 'lbl_'));
+                    const desc = document.getElementById(id.replace('chk_', 'desc_'));
+                    if (isChecked) {
+                        lbl.classList.add('line-through', 'text-slate-500');
+                        desc.classList.add('opacity-50');
+                    } else {
+                        lbl.classList.remove('line-through', 'text-slate-500');
+                        desc.classList.remove('opacity-50');
+                    }
+                    
+                    updateEngineState();
+                }
+            });
+
+            // Initialize State
+            updateEngineState();
+
+            // --- 3.5 TACTICAL PLAYBOOK & EXECUTION GUIDE ---
+            const playbooks = [
+                {
+                    id: 'pb1', phase: 1, title: 'Phase 1', label: 'The Seed Moat', 
+                    directive: 'Minimize cash drag and maximize sweat equity. Do not open paid tools or banking nodes yet.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Fieldwork Strategy</h4>
+                            <p class="text-sm text-slate-300">Execute "Driving for Dollars" across Windsor-Essex. Physically spot distressed indicators (boarded windows, overgrown lawns, municipal notice-of-sale signs). Log exactly 300 properties/month manually in a free spreadsheet.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Leverage Protocol</h4>
+                            <p class="text-sm text-slate-300">Build Joint Venture (JV) agreements with established local wholesalers. You bring vetted physical property data; they bring the cash buyer network and assignment contracts.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Daily Outreach KPI</h4>
+                            <p class="text-sm text-slate-300">Execute 1,200 cold calls or text outreach attempts monthly. Target a conversion flow of 30 warm leads -> 5 formal offers -> 1 closed assignment deal to secure $5,000 to $15,000 in seed capital.</p>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb1_t1', label: 'Execute 1,200 cold calls/texts' },
+                        { id: 'pb1_t2', label: 'Log 300 distressed properties' },
+                        { id: 'pb1_t3', label: 'Form JV with local cash buyer' }
+                    ]
+                },
+                {
+                    id: 'pb2', phase: 2, title: 'Phase 2', label: 'Financial Infrastructure', 
+                    directive: 'Build the physical banking framework immediately upon clearing seed revenue.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">TD Cross-Border Setup</h4>
+                            <p class="text-sm text-slate-300">Establish the TD Cross-Border Bundle. Link your Canadian TD Canada Trust node natively with your American TD Bank, N.A. account. Use this connection to bypass the standard 2.5% retail foreign transaction fees.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Credit Foundation</h4>
+                            <p class="text-sm text-slate-300">Secure a no-fee TD Student Cash Back Visa. Route small recurring expenses through it and pay it off immediately every single month to build the institutional credit footprint.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Wealthsimple Onboarding</h4>
+                            <p class="text-sm text-slate-300">Set up a Wealthsimple Managed Robo-Advisor profile. This automatically routes corporate institutional currency spreads (0.05%) on global index exposures, entirely bypassing Wealthsimple's retail 1.5% fee.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Professional Credentialing</h4>
+                            <p class="text-sm text-slate-300">Set aside $7,000 from the seed deal to enroll in the Humber College Real Estate Salesperson program to secure your RECO licensing.</p>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb2_t1', label: 'Open TD Cross-Border Bundle' },
+                        { id: 'pb2_t2', label: 'Secure TD Student Cash Back Visa' },
+                        { id: 'pb2_t3', label: 'Open Wealthsimple Managed Robo-Advisor' },
+                        { id: 'pb2_t4', label: 'Enroll in Humber College Real Estate' }
+                    ]
+                },
+                {
+                    id: 'pb3', phase: 3, title: 'Phase 3', label: 'The 50/30/20 Conveyor', 
+                    directive: 'Automate wealth distribution to optimize low-tax compounding spaces.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">The 50% Rule</h4>
+                            <p class="text-sm text-slate-300">Sweep exactly 50% of every net wholesaling assignment fee immediately from TD into your high-yield Wealthsimple Cash account (Bucket 1).</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Automated Allocation Splits</h4>
+                            <ul class="text-sm text-slate-300 list-disc list-inside space-y-1">
+                                <li><strong>Bucket 2 (Managed TFSA):</strong> $583/mo to cleanly maximize the $7,000 annual cap.</li>
+                                <li><strong>Bucket 3 (Managed FHSA):</strong> $666/mo to hit the upfront tax-deductible $8,000 annual cap.</li>
+                                <li><strong>Bucket 4 (Managed RRSP):</strong> $0/mo. Maintain at absolute zero early on.</li>
+                                <li><strong>Bucket 5 (Surplus/Non-Reg):</strong> Funnel all excess capital here. Reinvest a fixed 15% of regular wholesale profits back into automated skip-tracing and data stacks.</li>
+                            </ul>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb3_t1', label: 'Set up auto-sweep (50%) to WS Cash' },
+                        { id: 'pb3_t2', label: 'Configure $583/mo to TFSA' },
+                        { id: 'pb3_t3', label: 'Configure $666/mo to FHSA' },
+                        { id: 'pb3_t4', label: 'Allocate 15% of surplus to marketing' }
+                    ]
+                },
+                {
+                    id: 'pb4', phase: 4, title: 'Checkpoint', label: 'The Compliance Protocol', 
+                    directive: 'Approaching $85k profit. Freeze all entity generation.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Action Items</h4>
+                            <p class="text-sm text-slate-300">Hold $3,500 to $5,000 in Bucket 5 explicitly for professional advisory fees.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">CPA Mandate</h4>
+                            <p class="text-sm text-slate-300">Engage a qualified cross-border CPA to analyze your residency footprint (Windsor resident commuting to Detroit for university) to completely insulate your future Canadian corporate entities from U.S. "Effectively Connected Income" (ECI) or "Permanent Establishment" tax liabilities with the IRS.</p>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb4_t1', label: 'Hold $3,500 in Bucket 5 for fees' },
+                        { id: 'pb4_t2', label: 'Engage Cross-Border CPA for residency analysis' }
+                    ]
+                },
+                {
+                    id: 'pb5', phase: 5, title: 'Phase 4', label: 'The OpCo Shield', 
+                    directive: 'Shift active business income out of aggressive personal tax structures.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Incorporation Matrix</h4>
+                            <p class="text-sm text-slate-300">File Articles of Incorporation for your Canadian OpCo when gross annual wholesaling profit touches $100,000.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Financial Benefit</h4>
+                            <p class="text-sm text-slate-300">Completely bypasses self-employed Canada Pension Plan (CPP/CPP2) contributions and high personal progressive tax rates (31%). Shelters active revenue under Ontario's unified small-business blended rate of 11.7% on income up to $500,000.</p>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb5_t1', label: 'File Articles of Incorporation' },
+                        { id: 'pb5_t2', label: 'Register for HST' },
+                        { id: 'pb5_t3', label: 'Open OpCo Corporate Bank Account' }
+                    ]
+                },
+                {
+                    id: 'pb6', phase: 6, title: 'Phase 5', label: 'The HoldCo Vault', 
+                    directive: 'Insulate earned corporate wealth from operational marketing or business liability.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Incorporation Matrix</h4>
+                            <p class="text-sm text-slate-300">Stand up your HoldCo once personal registered spaces (TFSA/FHSA) are completely maxed out.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">The Sweep Mechanic</h4>
+                            <p class="text-sm text-slate-300">Move excess retained earnings out of OpCo up to HoldCo via tax-free intercorporate dividends. Establish a corporate investment account inside HoldCo to buy liquid, broad-market index funds, letting capital compound safely away from active corporate risk.</p>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb6_t1', label: 'Incorporate HoldCo' },
+                        { id: 'pb6_t2', label: 'Setup Intercorporate Dividend flow' },
+                        { id: 'pb6_t3', label: 'Open HoldCo Corporate Investment Account' }
+                    ]
+                },
+                {
+                    id: 'pb7', phase: 7, title: 'Phase 6', label: 'The RE-OpCo Machine', 
+                    directive: 'Transition paper wealth into high-leverage physical assets.',
+                    content: `
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Incorporation Matrix</h4>
+                            <p class="text-sm text-slate-300">Launch a distinct RE-OpCo once HoldCo's cash reserves hit $100,000 to $150,000.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">Deployment Math</h4>
+                            <p class="text-sm text-slate-300">HoldCo issues a structured internal loan to RE-OpCo to cover a 20% to 25% down payment on an income-producing asset within the Windsor-Essex real estate market.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-white font-bold mb-1">The Compounding Engine</h4>
+                            <p class="text-sm text-slate-300">This unlocks non-linear growth. By putting down $100k on a $500k property, a 4% market appreciation applies to the *entire asset value*, capturing $20k+ per year in net-worth growth alongside active mortgage principal paydown.</p>
+                        </div>
+                    `,
+                    tasks: [
+                        { id: 'pb7_t1', label: 'Incorporate RE-OpCo' },
+                        { id: 'pb7_t2', label: 'Execute internal HoldCo -> RE-OpCo loan' },
+                        { id: 'pb7_t3', label: 'Acquire first Windsor-Essex physical asset' }
+                    ]
+                }
+            ];
+
+            const playbookTabs = document.getElementById('playbookTabs');
+            const playbookContentArea = document.getElementById('playbookContentArea');
+
+            // Render Tabs and Content
+            playbooks.forEach((pb, index) => {
+                // Tab
+                const tab = document.createElement('button');
+                tab.className = 'px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap transition-colors';
+                tab.setAttribute('data-pbid', pb.id);
+                tab.innerHTML = `<span class="text-xs uppercase tracking-wider block opacity-70 mb-0.5">${pb.title}</span>${pb.label}`;
+                playbookTabs.appendChild(tab);
+
+                // Content
+                const contentDiv = document.createElement('div');
+                contentDiv.id = `content_${pb.id}`;
+                contentDiv.className = 'playbook-content hidden pb-2';
+                
+                // Tasks HTML
+                let tasksHtml = '<div class="mt-6 border-t border-slate-700/50 pt-4"><h4 class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-3">Execution Sub-Checklist</h4><div class="space-y-2">';
+                pb.tasks.forEach(t => {
+                    const checked = loadState(t.id) === 'true' ? 'checked' : '';
+                    tasksHtml += `
+                        <label class="flex items-start gap-3 p-2 hover:bg-slate-700/20 rounded cursor-pointer transition-colors group">
+                            <div class="mt-0.5">
+                                <input type="checkbox" id="${t.id}" class="w-4 h-4 accent-emerald-500 rounded border-slate-600 bg-slate-900 cursor-pointer pb-task-chk" ${checked}>
+                            </div>
+                            <span class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors" id="lbl_${t.id}">${t.label}</span>
+                        </label>
+                    `;
+                });
+                tasksHtml += '</div></div>';
+
+                contentDiv.innerHTML = `
+                    <div class="bg-emerald-900/10 border-l-2 border-emerald-500 p-3 mb-5 rounded-r">
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest block mb-1">Core Directive</span>
+                        <span class="text-sm text-slate-200 italic">"${pb.directive}"</span>
+                    </div>
+                    ${pb.content}
+                    ${tasksHtml}
+                `;
+                playbookContentArea.appendChild(contentDiv);
+            });
+
+            // Tab Click Logic
+            const pbTabBtns = playbookTabs.querySelectorAll('button');
+            const pbContents = playbookContentArea.querySelectorAll('.playbook-content');
+
+            const activatePlaybook = (pbId) => {
+                pbTabBtns.forEach(t => {
+                    t.className = 'px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap transition-colors';
+                    if (t.getAttribute('data-pbid') === pbId) {
+                        t.className = 'px-4 py-3 text-sm font-semibold text-emerald-400 border-b-2 border-emerald-500 whitespace-nowrap bg-emerald-900/10 transition-colors';
+                    }
+                });
+                pbContents.forEach(c => c.classList.add('hidden'));
+                const targetContent = document.getElementById(`content_${pbId}`);
+                if (targetContent) targetContent.classList.remove('hidden');
+                
+                // Task Checkbox Event Delegation for this playbook
+                const pbCheckboxes = targetContent.querySelectorAll('.pb-task-chk');
+                pbCheckboxes.forEach(chk => {
+                    // Initialize strike-through if already checked
+                    const lbl = targetContent.querySelector(`#lbl_${chk.id}`);
+                    if(chk.checked && lbl) {
+                        lbl.classList.add('line-through', 'text-slate-500');
+                        lbl.classList.remove('text-slate-300');
+                    }
+                    
+                    // Bind change listener, ensure it's not bound multiple times
+                    if(!chk.hasAttribute('data-bound')) {
+                        chk.addEventListener('change', (e) => {
+                            saveState(e.target.id, e.target.checked);
+                            const lbl = document.getElementById(`lbl_${e.target.id}`);
+                            if(e.target.checked) {
+                                lbl.classList.add('line-through', 'text-slate-500');
+                                lbl.classList.remove('text-slate-300');
+                            } else {
+                                lbl.classList.remove('line-through', 'text-slate-500');
+                                lbl.classList.add('text-slate-300');
+                            }
+                        });
+                        chk.setAttribute('data-bound', 'true');
+                    }
+                });
+            };
+
+            pbTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activatePlaybook(btn.getAttribute('data-pbid'));
+                });
+            });
+
+            // Helper to determine active phase and open playbook
+            const syncPlaybookWithState = () => {
+                const p1 = document.getElementById('chk_p1').checked;
+                const p2 = document.getElementById('chk_p2').checked;
+                const p3 = document.getElementById('chk_p3').checked;
+                const cpaGate = document.getElementById('chk_cpaGate').checked;
+                const p4 = document.getElementById('chk_p4').checked;
+                const p5 = document.getElementById('chk_p5').checked;
+                const netWorth = parseFloat(document.getElementById('netWorthInput').value) || 0;
+                
+                let activePbId = 'pb1';
+                
+                if (!p1) activePbId = 'pb1';
+                else if (!p2) activePbId = 'pb2';
+                else if (!p3) activePbId = 'pb3';
+                else if (netWorth >= 85000 && !cpaGate) activePbId = 'pb4'; // CPA Gate
+                else if (!p4) activePbId = 'pb5';
+                else if (!p5) activePbId = 'pb6';
+                else activePbId = 'pb7'; // Phase 6
+
+                activatePlaybook(activePbId);
+                
+                // Highlight Container temporarily
+                const container = document.getElementById('playbookContainer');
+                container.classList.add('ring-2', 'ring-emerald-500', 'shadow-[0_0_15px_rgba(16,185,129,0.3)]');
+                setTimeout(() => {
+                    container.classList.remove('ring-2', 'ring-emerald-500', 'shadow-[0_0_15px_rgba(16,185,129,0.3)]');
+                }, 1000);
+            };
+
+            // Bind Phase Checkboxes to update Playbook automatically
+            document.getElementById('phaseContainer').addEventListener('change', (e) => {
+                if (e.target.classList.contains('phase-chk')) {
+                    syncPlaybookWithState();
+                }
+            });
+            document.getElementById('chk_cpaGate').addEventListener('change', syncPlaybookWithState);
+
+            // Init Playbook state
+            syncPlaybookWithState();
+
+
+            // --- 4. RISK MATRIX (Accordion) ---
+            const risks = [
+                { title: 'Market Compression', protocol: 'Shift marketing focus to deeply distressed niche lists. Increase cold outreach volume by 25%. Maintain cash reserves.' },
+                { title: 'Deal Drought', protocol: 'Activate JV network. Wholesale other wholesalers\' deals (co-wholesaling) for 30-50% splits to maintain cash flow.' },
+                { title: 'CRA Audit', protocol: 'Immediate engagement with cross-border CPA. Maintain immaculate digital records of all wire transfers, operating expenses, and corporate minutes.' },
+                { title: 'Academic Overload', protocol: 'Hard stop on all fieldwork. Delegate skip-tracing and list pulling. Focus only on 1 hour of high-leverage cold calling per day.' }
+            ];
+
+            const riskContainer = document.getElementById('riskContainer');
+            
+            risks.forEach((risk, i) => {
+                const html = `
+                    <div class="risk-item">
+                        <button class="w-full p-4 flex justify-between items-center bg-transparent hover:bg-slate-800/30 transition-colors focus:outline-none" onclick="toggleRisk(${i})">
+                            <span class="font-semibold text-slate-200">${risk.title}</span>
+                            <svg class="w-5 h-5 text-slate-500 transform transition-transform duration-200" id="icon_risk_${i}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="hidden px-4 pb-4 text-sm text-slate-400 bg-slate-800/10 border-l-2 border-emerald-500 ml-4 mb-2 mt-1" id="content_risk_${i}">
+                            <div class="font-bold text-slate-300 uppercase text-xs mb-1">Mitigation Protocol:</div>
+                            ${risk.protocol}
+                        </div>
+                    </div>
+                `;
+                riskContainer.insertAdjacentHTML('beforeend', html);
+            });
+
+            window.toggleRisk = (index) => {
+                const content = document.getElementById(`content_risk_${index}`);
+                const icon = document.getElementById(`icon_risk_${index}`);
+                
+                if (content.classList.contains('hidden')) {
+                    content.classList.remove('hidden');
+                    icon.classList.add('rotate-180');
+                } else {
+                    content.classList.add('hidden');
+                    icon.classList.remove('rotate-180');
+                }
+            };
+
+            // --- 5. EXIT STRATEGY TABS ---
+            const tabs = document.querySelectorAll('#exitTabs button');
+            const contents = document.querySelectorAll('.exit-content');
+            
+            // Restore active tab
+            const activeTabId = loadState('activeTab', 'exit-1');
+
+            const activateTab = (targetId) => {
+                tabs.forEach(t => {
+                    t.className = 'px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent whitespace-nowrap';
+                    if (t.getAttribute('data-target') === targetId) {
+                        t.className = 'px-4 py-3 text-sm font-semibold text-emerald-400 border-b-2 border-emerald-500 whitespace-nowrap bg-slate-800/30';
+                    }
+                });
+                contents.forEach(c => c.classList.add('hidden'));
+                const el = document.getElementById(targetId);
+                if(el) el.classList.remove('hidden');
+            };
+
+            
+        // --- AI COPILOT LOGIC ---
+        const aiCopilotToggle = document.getElementById('aiCopilotToggle');
+        const aiChatWindow = document.getElementById('aiChatWindow');
+        const aiChatForm = document.getElementById('aiChatForm');
+        const aiChatInput = document.getElementById('aiChatInput');
+        const aiChatHistory = document.getElementById('aiChatHistory');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+        const aiChatError = document.getElementById('aiChatError');
+        const aiRetryBtn = document.getElementById('aiRetryBtn');
+
+        const AI_STORAGE_KEY = 'fos_ai_chat_history';
+        let chatMessages = [];
+        let lastFailedMessage = '';
+
+        const systemInstruction = `You are the "Personal Wealth & Operations Coach". You have full, deep knowledge of the user's specific parameters: Windsor-Essex wholesaling, Wayne State ECE engineering scheduling, the 5-Bucket Wealthsimple allocation structure, and the cross-border CPA compliance gate at $85,000. Give concise, actionable, tactical advice. Present answers using formatting that is highly legible in a terminal-like environment (short paragraphs, bullet points).`;
+
+        // Toggle UI
+        aiCopilotToggle.addEventListener('click', () => {
+            aiChatWindow.classList.toggle('hidden');
+            aiChatWindow.classList.toggle('flex');
+            if(!aiChatWindow.classList.contains('hidden')) {
+                aiChatInput.focus();
+                scrollToBottom();
+            }
+        });
+
+        const saveChat = () => localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(chatMessages));
+        
+        const loadChat = () => {
+            try {
+                const stored = localStorage.getItem(AI_STORAGE_KEY);
+                if(stored) {
+                    chatMessages = JSON.parse(stored);
+                    renderAllMessages();
+                } else {
+                    // Initial greeting
+                    addMessage('ai', 'SYSTEM ONLINE. Personal Wealth & Operations Coach initialized. How can I assist your pipeline today?');
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        };
+
+        const renderMessageHTML = (role, text) => {
+            if(role === 'user') {
+                return `<div class="flex justify-end mb-2">
+                            <div class="bg-indigo-900/50 border border-indigo-700/50 text-indigo-100 rounded-lg rounded-tr-none px-3 py-2 max-w-[85%] break-words">
+                                ${text}
+                            </div>
+                        </div>`;
+            } else if (role === 'ai') {
+                return `<div class="flex justify-start mb-2">
+                            <div class="bg-slate-800/80 border border-emerald-900/50 border-l-2 border-l-emerald-500 text-emerald-50 rounded-lg rounded-tl-none px-3 py-2 max-w-[90%] break-words leading-relaxed space-y-2 whitespace-pre-wrap">${text}</div>
+                        </div>`;
+            } else if (role === 'typing') {
+                return `<div class="flex justify-start mb-2" id="aiTypingIndicator">
+                            <div class="bg-slate-800/80 border border-emerald-900/50 border-l-2 border-l-emerald-500 text-emerald-50 rounded-lg rounded-tl-none px-3 py-3 max-w-[90%] flex items-center gap-1">
+                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+                            </div>
+                        </div>`;
+            }
+        };
+
+        const renderAllMessages = () => {
+            aiChatHistory.innerHTML = '';
+            chatMessages.forEach(msg => {
+                aiChatHistory.insertAdjacentHTML('beforeend', renderMessageHTML(msg.role, msg.text));
+            });
+            scrollToBottom();
+        };
+
+        const addMessage = (role, text, save = true) => {
+            chatMessages.push({ role, text });
+            if(save) saveChat();
+            aiChatHistory.insertAdjacentHTML('beforeend', renderMessageHTML(role, text));
+            scrollToBottom();
+        };
+
+        const scrollToBottom = () => {
+            aiChatHistory.scrollTop = aiChatHistory.scrollHeight;
+        };
+
+        const setTyping = (isTyping) => {
+            const existing = document.getElementById('aiTypingIndicator');
+            if(existing) existing.remove();
+            
+            if(isTyping) {
+                aiChatHistory.insertAdjacentHTML('beforeend', renderMessageHTML('typing', ''));
+                scrollToBottom();
+            }
+        };
+
+        const callGeminiAPI = async (userText) => {
+            setTyping(true);
+            aiChatError.classList.add('hidden');
+            const sendBtn = document.getElementById('aiChatSendBtn');
+            sendBtn.disabled = true;
+
+            // Prepare messages for the API (only user/model roles)
+            const apiMessages = chatMessages
+                .filter(m => m.role === 'user' || m.role === 'ai')
+                .map(m => ({
+                    role: m.role === 'ai' ? 'model' : 'user',
+                    parts: [{ text: m.text }]
+                }));
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: apiMessages,
+                        systemInstruction
+                    })
+                });
+
+                if(!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                
+                setTyping(false);
+                sendBtn.disabled = false;
+                
+                if(data.error) {
+                    throw new Error(data.error);
+                } else {
+                    addMessage('ai', data.text);
+                }
+            } catch (err) {
+                console.error(err);
+                setTyping(false);
+                sendBtn.disabled = false;
+                lastFailedMessage = userText;
+                aiChatError.classList.remove('hidden');
+            }
+        };
+
+        const handleUserSubmit = (text) => {
+            if(!text.trim()) return;
+            addMessage('user', text);
+            callGeminiAPI(text);
+        };
+
+        aiChatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = aiChatInput.value;
+            aiChatInput.value = '';
+            handleUserSubmit(text);
+        });
+
+        quickActionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const text = btn.innerText;
+                handleUserSubmit(text);
+            });
+        });
+
+        clearChatBtn.addEventListener('click', () => {
+            chatMessages = [];
+            saveChat();
+            renderAllMessages();
+            addMessage('ai', 'SYSTEM ONLINE. History cleared. Awaiting command.');
+        });
+
+        aiRetryBtn.addEventListener('click', () => {
+            if(lastFailedMessage) {
+                callGeminiAPI(lastFailedMessage);
+            }
+        });
+
+        // Initialize
+        loadChat();
+
+            // Initialize active tab
+            activateTab(activeTabId);
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.getAttribute('data-target');
+                    saveState('activeTab', targetId);
+                    activateTab(targetId);
+                });
+            });
+        });
+    </script>
+
+    <!-- OS AI COPILOT -->
+    <div id="aiCopilotWrapper" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <div id="aiChatWindow" class="hidden flex-col w-[380px] max-w-[90vw] h-[600px] max-h-[80vh] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl mb-4 overflow-hidden transition-all duration-300 transform origin-bottom-right">
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-800 border-b border-slate-700">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </div>
+                    <span class="font-mono text-sm font-semibold tracking-wider text-slate-200">OS AI COPILOT</span>
+                </div>
+                <button id="clearChatBtn" class="text-xs font-mono text-slate-400 hover:text-red-400 transition-colors">CLEAR</button>
+            </div>
+            
+            <div id="aiChatHistory" class="flex-1 overflow-y-auto p-4 space-y-4 font-mono text-sm hide-scrollbar bg-slate-900/50">
+            </div>
+            
+            <div id="aiChatError" class="hidden bg-red-900/50 border-t border-red-500/50 text-red-200 text-xs px-4 py-2 font-mono flex justify-between items-center">
+                <span>Connection interrupted.</span>
+                <button id="aiRetryBtn" class="underline hover:text-white">Retry</button>
+            </div>
+
+            <div class="px-3 pt-2 pb-1 bg-slate-800/80 border-t border-slate-700 flex flex-wrap gap-2" id="quickActions">
+                <button class="quick-action-btn text-[10px] px-2 py-1 rounded-full border border-slate-600 text-slate-300 hover:border-emerald-500 hover:text-emerald-400 transition-colors">Analyze My Pipeline</button>
+                <button class="quick-action-btn text-[10px] px-2 py-1 rounded-full border border-slate-600 text-slate-300 hover:border-emerald-500 hover:text-emerald-400 transition-colors">CRA Audit Protocol</button>
+                <button class="quick-action-btn text-[10px] px-2 py-1 rounded-full border border-slate-600 text-slate-300 hover:border-emerald-500 hover:text-emerald-400 transition-colors">Review Weekly Time-Block</button>
+            </div>
+            
+            <div class="p-3 bg-slate-800">
+                <form id="aiChatForm" class="flex gap-2">
+                    <input type="text" id="aiChatInput" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-mono placeholder-slate-500 transition-all" placeholder="Enter command..." autocomplete="off">
+                    <button type="submit" id="aiChatSendBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded-lg transition-colors flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <button id="aiCopilotToggle" class="bg-slate-800 border border-slate-600 hover:border-emerald-500 text-emerald-400 p-4 rounded-full shadow-xl transition-all transform hover:scale-105 group flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M5.25 12h13.5m-13.5 3.75h13.5m-6.75 3.75v1.5m3-16.5h3.75a2.25 2.25 0 012.25 2.25v2.25m-10.5-4.5H5.25a2.25 2.25 0 00-2.25 2.25v2.25"></path></svg>
+        </button>
+    </div>
+
+</body>
+</html>
